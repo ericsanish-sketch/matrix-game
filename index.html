@@ -1,0 +1,172 @@
+!DOCTYPE html>
+<html>
+<head>
+<title>Matrix Duel</title>
+<style>
+body {
+  background: black;
+  color: #00ff88;
+  font-family: Arial;
+  text-align: center;
+}
+button {
+  padding: 10px;
+  margin: 5px;
+}
+select, input {
+  margin: 5px;
+}
+</style>
+</head>
+<body>
+
+<h1>MATRIX DUEL</h1>
+
+<h2>Player 1</h2>
+Health: <span id="health1">3</span><br>
+Ammo: <span id="ammo1">0</span><br>
+<select id="action1">
+  <option>Load</option>
+  <option>Shoot</option>
+  <option>Block</option>
+  <option>Mirror</option>
+  <option>Laser</option>
+</select>
+Amount: <input type="number" id="value1" value="1" min="1">
+
+<h2>Player 2</h2>
+Health: <span id="health2">3</span><br>
+Ammo: <span id="ammo2">0</span><br>
+<select id="action2">
+  <option>Load</option>
+  <option>Shoot</option>
+  <option>Block</option>
+  <option>Mirror</option>
+  <option>Laser</option>
+</select>
+Amount: <input type="number" id="value2" value="1" min="1">
+
+<br><br>
+<button onclick="playRound()">Play Round</button>
+
+<h2 id="result"></h2>
+
+<script>
+
+let ammo1 = 0;
+let ammo2 = 0;
+let health1 = 3;
+let health2 = 3;
+let mirror1 = true;
+let mirror2 = true;
+
+function playRound() {
+
+  if (health1 <= 0 || health2 <= 0) {
+    document.getElementById("result").innerText = "Game Over! Refresh to restart.";
+    return;
+  }
+
+  let a1 = document.getElementById("action1").value;
+  let a2 = document.getElementById("action2").value;
+  let v1 = parseInt(document.getElementById("value1").value);
+  let v2 = parseInt(document.getElementById("value2").value);
+
+  let result = "";
+
+  // LOAD
+  if (a1 === "Load") ammo1++;
+  if (a2 === "Load") ammo2++;
+
+  // LASER (costs 0 ammo)
+  if (a1 === "Laser") {
+    mirror2 = false;
+    result += "Player 1 disabled Player 2's mirror! ";
+  }
+
+  if (a2 === "Laser") {
+    mirror1 = false;
+    result += "Player 2 disabled Player 1's mirror! ";
+  }
+
+  let hit1 = false;
+  let hit2 = false;
+
+  // SHOOT
+  if (a1 === "Shoot") {
+    if (ammo1 >= v1) {
+      ammo1 -= v1;
+      hit2 = true;
+    } else {
+      result += "Player 1 not enough ammo! ";
+    }
+  }
+
+  if (a2 === "Shoot") {
+    if (ammo2 >= v2) {
+      ammo2 -= v2;
+      hit1 = true;
+    } else {
+      result += "Player 2 not enough ammo! ";
+    }
+  }
+
+  // MIRROR
+  if (hit2 && a2 === "Mirror" && mirror2 && v1 <= 3) {
+    hit1 = true;
+    hit2 = false;
+    mirror2 = false;
+    result += "Player 2 reflected! ";
+  }
+
+  if (hit1 && a1 === "Mirror" && mirror1 && v2 <= 3) {
+    hit2 = true;
+    hit1 = false;
+    mirror1 = false;
+    result += "Player 1 reflected! ";
+  }
+
+  // BLOCK
+  if (hit2 && a2 === "Block" && v1 === v2) {
+    hit2 = false;
+    result += "Player 2 blocked perfectly! ";
+  }
+
+  if (hit1 && a1 === "Block" && v2 === v1) {
+    hit1 = false;
+    result += "Player 1 blocked perfectly! ";
+  }
+
+  // APPLY DAMAGE
+  if (hit1) {
+    health1--;
+    result += "Player 1 got hit! ";
+  }
+
+  if (hit2) {
+    health2--;
+    result += "Player 2 got hit! ";
+  }
+
+  // WIN CHECK
+  if (health1 <= 0 && health2 <= 0) {
+    result += "It's a DRAW!";
+  }
+  else if (health1 <= 0) {
+    result += "PLAYER 2 WINS!";
+  }
+  else if (health2 <= 0) {
+    result += "PLAYER 1 WINS!";
+  }
+
+  document.getElementById("ammo1").innerText = ammo1;
+  document.getElementById("ammo2").innerText = ammo2;
+  document.getElementById("health1").innerText = health1;
+  document.getElementById("health2").innerText = health2;
+  document.getElementById("result").innerText = result;
+}
+
+</script>
+
+</body>
+</html>
